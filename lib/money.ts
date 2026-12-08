@@ -138,11 +138,6 @@ export function tokenUnitsToFiatCents(
   return (units * price * 100n) / (10n ** BigInt(decimals) * MICRO);
 }
 
-export function basisPoints(part: bigint, total: bigint): number {
-  if (total <= 0n) return 0;
-  return Number((part * 10_000n) / total) / 100;
-}
-
 export function shortAddress(address: string, size = 4): string {
   if (address.length <= size * 2 + 1) return address;
   return `${address.slice(0, size)}…${address.slice(-size)}`;

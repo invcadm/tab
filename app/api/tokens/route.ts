@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSimplePrices, getTokenPrices } from "@/lib/coingecko";
+import { isSameOrigin } from "@/lib/http";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { getTokenDisplays } from "@/lib/solana";
 import { KNOWN_TOKENS, isValidPublicKey } from "@/lib/tab";
 
@@ -50,6 +52,16 @@ async function usdPrices(mints: string[]): Promise<Record<string, number>> {
 }
 
 export async function POST(request: Request) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Bad request." }, { status: 403 });
+  }
+  if (!rateLimit(`tokens:${clientKey(request)}`, 40)) {
+    return NextResponse.json(
+      { error: "Too many requests. Wait a moment and try again." },
+      { status: 429 },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

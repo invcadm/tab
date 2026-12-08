@@ -1,9 +1,11 @@
 import { Buffer } from "buffer";
+import bs58 from "bs58";
 import {
   Connection,
   PublicKey,
   Transaction,
   TransactionInstruction,
+  VersionedTransaction,
 } from "@solana/web3.js";
 import {
   createAssociatedTokenAccountIdempotentInstruction,
@@ -13,8 +15,9 @@ import {
 import { AppError } from "./errors";
 import { formatUsdc } from "./money";
 import { KNOWN_TOKENS, USDC_DECIMALS, USDC_MINT, shortMint } from "./tab";
+import { deserializeTransaction } from "./tx";
 
-export const MEMO_PROGRAM_ID = new PublicKey(
+const MEMO_PROGRAM_ID = new PublicKey(
   "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
 );
 const METADATA_PROGRAM_ID = new PublicKey(
@@ -72,19 +75,12 @@ export async function hasUsdcAta(owner: string): Promise<boolean> {
   return info !== null;
 }
 
-export async function getSolBalanceLamports(owner: string): Promise<bigint> {
-  const balance = await getConnection().getBalance(new PublicKey(owner));
-  return BigInt(balance);
-}
-
 export type TokenDisplay = {
   mint: string;
   symbol: string;
   name: string | null;
   decimals: number | null;
 };
-
-const decimalsCache = new Map<string, number>();
 
 export async function getMintDecimalsBatch(
   mints: PublicKey[],
@@ -99,17 +95,6 @@ export async function getMintDecimalsBatch(
     }
   });
   return result;
-}
-
-export async function getMintDecimals(mint: string): Promise<number | null> {
-  const known = KNOWN_TOKENS[mint];
-  if (known) return known.decimals;
-  const cached = decimalsCache.get(mint);
-  if (cached !== undefined) return cached;
-  const batch = await getMintDecimalsBatch([new PublicKey(mint)]);
-  const decimals = batch.get(mint) ?? null;
-  if (decimals !== null) decimalsCache.set(mint, decimals);
-  return decimals;
 }
 
 function metadataPda(mint: PublicKey): PublicKey {
@@ -182,7 +167,6 @@ export async function getTokenDisplays(mints: string[]): Promise<TokenDisplay[]>
     if (decimalsResult.status === "fulfilled") {
       for (const [mint, value] of decimalsResult.value) {
         decimals.set(mint, value);
-        decimalsCache.set(mint, value);
       }
     }
   }
@@ -296,11 +280,159 @@ export async function buildUsdcTransfer(params: {
   };
 }
 
-async function confirmSignature(signature: string): Promise<void> {
+const TOKEN_PROGRAM_IDS = new Set([
+  "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", // SPL Token
+  "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb", // Token-2022
+]);
+
+function readU64(data: Uint8Array, offset: number): bigint {
+  let value = 0n;
+  for (let index = 7; index >= 0; index -= 1) {
+    value = (value << 8n) | BigInt(data[offset + index] ?? 0);
+  }
+  return value;
+}
+
+export type InspectedTransaction = {
+  feePayer: string | null;
+  legacy: boolean;
+  accountKeys: string[];
+  /** Token transfers found in top-level instructions. */
+  transfers: { destination: string; amount: bigint; mint: string | null }[];
+};
+
+/**
+ * Decode a signed transaction to check what it does before we relay it.
+ * Never used to mutate; the caller's signature stays intact.
+ */
+export function inspectSignedTransaction(
+  signedBase64: string,
+): InspectedTransaction {
+  let transaction: Transaction | VersionedTransaction;
+  try {
+    transaction = deserializeTransaction(signedBase64);
+  } catch {
+    throw new AppError("That transaction could not be read.", { code: "bad_tx" });
+  }
+
+  let feePayer: string | null = null;
+  let accountKeys: string[] = [];
+  let instructions: { programId: string | null; keys: (string | null)[]; data: Uint8Array }[] =
+    [];
+
+  if (transaction instanceof VersionedTransaction) {
+    const message = transaction.message;
+    accountKeys = message.staticAccountKeys.map((key) => key.toBase58());
+    feePayer = accountKeys[0] ?? null;
+    instructions = message.compiledInstructions.map((instruction) => ({
+      programId:
+        message.staticAccountKeys[instruction.programIdIndex]?.toBase58() ?? null,
+      keys: instruction.accountKeyIndexes.map(
+        (index) => message.staticAccountKeys[index]?.toBase58() ?? null,
+      ),
+      data: instruction.data,
+    }));
+  } else {
+    feePayer = transaction.feePayer?.toBase58() ?? null;
+    const message = transaction.compileMessage();
+    accountKeys = message.accountKeys.map((key) => key.toBase58());
+    instructions = transaction.instructions.map((instruction) => ({
+      programId: instruction.programId.toBase58(),
+      keys: instruction.keys.map((meta) => meta.pubkey.toBase58()),
+      data: new Uint8Array(instruction.data),
+    }));
+  }
+
+  const transfers: InspectedTransaction["transfers"] = [];
+  for (const instruction of instructions) {
+    if (!instruction.programId || !TOKEN_PROGRAM_IDS.has(instruction.programId)) {
+      continue;
+    }
+    const tag = instruction.data[0];
+    // Transfer: [3, amount u64, ...] keys [source, destination, authority]
+    if (tag === 3 && instruction.data.length >= 9) {
+      const destination = instruction.keys[1];
+      if (destination) {
+        transfers.push({
+          destination,
+          amount: readU64(instruction.data, 1),
+          mint: null,
+        });
+      }
+    }
+    // TransferChecked: [12, amount u64, decimals u8] keys [source, mint, dest, authority]
+    if (tag === 12 && instruction.data.length >= 10) {
+      const destination = instruction.keys[2];
+      if (destination) {
+        transfers.push({
+          destination,
+          amount: readU64(instruction.data, 1),
+          mint: instruction.keys[1] ?? null,
+        });
+      }
+    }
+  }
+
+  return {
+    feePayer,
+    legacy: !(transaction instanceof VersionedTransaction),
+    accountKeys,
+    transfers,
+  };
+}
+
+/**
+ * Refuse to relay transactions that aren't signed by the claimed payer and
+ * don't touch this tab's USDC destination. Without this, /api/pay would be a
+ * free transaction broadcast proxy.
+ */
+export function assertRelayAllowed(
+  inspected: InspectedTransaction,
+  params: { payer: string; hostAta: string },
+): void {
+  if (!inspected.feePayer || inspected.feePayer !== params.payer) {
+    throw new AppError(
+      "That transaction was signed by a different wallet.",
+      { status: 403, code: "wrong_signer" },
+    );
+  }
+
+  // A legacy transaction cannot use address lookup tables, so every account
+  // it touches is visible here. A direct USDC transfer and a Jupiter v1 swap
+  // both name the host's USDC account explicitly.
+  if (inspected.legacy && !inspected.accountKeys.includes(params.hostAta)) {
+    throw new AppError("That transaction doesn't pay this tab.", {
+      status: 400,
+      code: "wrong_destination",
+    });
+  }
+
+  if (
+    inspected.transfers.length > 0 &&
+    !inspected.transfers.some((transfer) => transfer.destination === params.hostAta)
+  ) {
+    throw new AppError("That transaction doesn't pay this tab.", {
+      status: 400,
+      code: "wrong_destination",
+    });
+  }
+}
+
+const CONFIRM_ATTEMPTS = 6;
+
+/** Bounded confirmation poll. Returns false rather than hanging a serverless request. */
+export async function waitForConfirmation(
+  signature: string,
+): Promise<boolean> {
   const connection = getConnection();
-  for (let attempt = 0; attempt < 30; attempt += 1) {
-    const statuses = await connection.getSignatureStatuses([signature]);
-    const status = statuses.value[0];
+  for (let attempt = 0; attempt < CONFIRM_ATTEMPTS; attempt += 1) {
+    let statuses;
+    try {
+      statuses = await connection.getSignatureStatuses([signature]);
+    } catch {
+      statuses = null;
+    }
+    const status = statuses?.value[0];
     if (status?.err) {
       throw new AppError("The payment failed on-chain. Nothing was received.", {
         code: "tx_failed",
@@ -310,17 +442,17 @@ async function confirmSignature(signature: string): Promise<void> {
       status?.confirmationStatus === "confirmed" ||
       status?.confirmationStatus === "finalized"
     ) {
-      return;
+      return true;
     }
     await new Promise((resolve) => setTimeout(resolve, 1500));
   }
-  throw new AppError(
-    "The payment is taking longer than expected. Check your wallet before retrying.",
-    { code: "tx_timeout" },
-  );
+  return false;
 }
 
-export async function sendSignedTransaction(signedBase64: string): Promise<string> {
+/** Broadcast a signed transaction. Confirmation is a separate step. */
+export async function sendSignedTransaction(
+  signedBase64: string,
+): Promise<string> {
   let raw: Buffer;
   try {
     raw = Buffer.from(signedBase64, "base64");
@@ -333,15 +465,33 @@ export async function sendSignedTransaction(signedBase64: string): Promise<strin
 
   const connection = getConnection();
   try {
-    const signature = await connection.sendRawTransaction(raw, {
+    return await connection.sendRawTransaction(raw, {
       skipPreflight: false,
       maxRetries: 3,
     });
-    await confirmSignature(signature);
-    return signature;
   } catch (error) {
-    if (error instanceof AppError) throw error;
     const message = error instanceof Error ? error.message.toLowerCase() : "";
+    // A retry after a slow confirmation can hit this; the first send won.
+    if (message.includes("already been processed") || message.includes("alreadyprocessed")) {
+      try {
+        const decoded = deserializeTransaction(signedBase64);
+        const first =
+          decoded instanceof VersionedTransaction
+            ? decoded.signatures[0]
+            : decoded.signatures[0]?.signature;
+        const signature = first
+          ? typeof first === "string"
+            ? first
+            : bs58.encode(first)
+          : "";
+        if (signature) return signature;
+        throw new Error("no signature");
+      } catch {
+        throw new AppError("This payment was already sent. Check your wallet.", {
+          code: "already_sent",
+        });
+      }
+    }
     if (message.includes("insufficient funds") || message.includes("insufficient lamports")) {
       throw new AppError(
         "Not enough SOL for the network fee. Add a little SOL and try again.",
@@ -362,7 +512,7 @@ export async function sendSignedTransaction(signedBase64: string): Promise<strin
       });
     }
     throw new AppError(
-      "Solana didn't confirm this payment. Check your wallet before retrying.",
+      "Solana didn't accept this payment. Check your wallet before retrying.",
       { code: "send_failed" },
     );
   }
@@ -387,4 +537,59 @@ export async function getReferenceSignatures(
     err: row.err,
     blockTime: row.blockTime ?? null,
   }));
+}
+
+const paymentVerificationCache = new Map<string, boolean | null>();
+
+/**
+ * A reference key is public, so anyone can mention it in a cheap transaction.
+ * Confirm the transaction actually credited the host's USDC before calling a
+ * share paid. Returns null when the transaction can't be inspected.
+ */
+export async function verifyUsdcPayment(params: {
+  signature: string;
+  host: string;
+  minAmountMicro: bigint;
+}): Promise<boolean | null> {
+  const cacheKey = `${params.signature}:${params.host}:${params.minAmountMicro}`;
+  if (paymentVerificationCache.has(cacheKey)) {
+    return paymentVerificationCache.get(cacheKey) ?? null;
+  }
+
+  let result: boolean | null;
+  try {
+    const transaction = await getConnection().getTransaction(params.signature, {
+      commitment: "confirmed",
+      maxSupportedTransactionVersion: 0,
+    });
+
+    const meta = transaction?.meta;
+    if (!meta) {
+      result = null;
+    } else {
+      const sum = (balances: typeof meta.preTokenBalances) =>
+        (balances ?? [])
+          .filter(
+            (balance) =>
+              balance.mint === USDC_MINT && balance.owner === params.host,
+          )
+          .reduce(
+            (total, balance) =>
+              total + BigInt(balance.uiTokenAmount.amount || "0"),
+            0n,
+          );
+
+      const before = sum(meta.preTokenBalances);
+      const after = sum(meta.postTokenBalances);
+      const delta = after - before;
+      // 5% tolerance for a swap's rounding; direct transfers are exact.
+      result = delta >= (params.minAmountMicro * 95n) / 100n;
+    }
+  } catch {
+    result = null;
+  }
+
+  if (paymentVerificationCache.size > 500) paymentVerificationCache.clear();
+  paymentVerificationCache.set(cacheKey, result);
+  return result;
 }

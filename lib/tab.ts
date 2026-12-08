@@ -51,29 +51,47 @@ export const FIAT_LABELS: Record<Fiat, string> = {
   AUD: "Australian Dollar",
 };
 
+const MAX_AMOUNT = 1_000_000_000; // 1e9 in any fiat or token unit.
+
 const participantSchema = z.object({
   n: z.string().trim().min(1, "A name is required").max(24),
-  share: z.number().finite().positive(),
+  share: z.number().finite().positive().max(MAX_AMOUNT),
 });
 
-export const tabSchema = z.object({
-  v: z.literal(1),
-  currency: z
-    .string()
-    .trim()
-    .length(3)
-    .toUpperCase()
-    .pipe(z.enum(FIATS)),
-  total: z.number().finite().positive(),
-  tip: z.number().finite().nonnegative().default(0),
-  host: z.string().trim().min(32).max(44),
-  hostMint: z.literal("USDC"),
-  ref: z.string().trim().min(32).max(44),
-  participants: z.array(participantSchema).min(1).max(12),
-  createdAt: z.number().int().nonnegative(),
-  /** Host USDC balance (base units, string) at tab creation. Optional for old links. */
-  base: z.string().regex(/^\d+$/).optional(),
-});
+export const tabSchema = z
+  .object({
+    v: z.literal(1),
+    currency: z
+      .string()
+      .trim()
+      .length(3)
+      .toUpperCase()
+      .pipe(z.enum(FIATS)),
+    total: z.number().finite().positive().max(MAX_AMOUNT),
+    tip: z.number().finite().nonnegative().max(MAX_AMOUNT).default(0),
+    host: z.string().trim().min(32).max(44),
+    hostMint: z.literal("USDC"),
+    ref: z.string().trim().min(32).max(44),
+    participants: z.array(participantSchema).min(1).max(12),
+    createdAt: z.number().int().nonnegative().max(4_102_444_800),
+    /** Host USDC balance (base units, string) at tab creation. Optional for old links. */
+    base: z.string().regex(/^\d{1,20}$/).optional(),
+  })
+  .superRefine((tab, ctx) => {
+    // A tampered link must not ask anyone for more than the bill itself.
+    const sumCents = Math.round(
+      tab.participants.reduce((sum, participant) => sum + participant.share, 0) *
+        100,
+    );
+    const totalCents = Math.round((tab.total + tab.tip) * 100);
+    if (sumCents > totalCents + 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "The shares add up to more than the total.",
+        path: ["participants"],
+      });
+    }
+  });
 
 export type TabPayload = z.infer<typeof tabSchema>;
 export type Participant = TabPayload["participants"][number];
@@ -129,10 +147,6 @@ export function decodeTab(encoded: string): TabPayload {
   }
 
   return tab;
-}
-
-export function isKnownMint(mint: string): boolean {
-  return Boolean(KNOWN_TOKENS[mint]);
 }
 
 export function isValidPublicKey(value: string): boolean {

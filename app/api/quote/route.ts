@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getJupiterQuote } from "@/lib/jupiter";
 import { getMintPriceFiat } from "@/lib/coingecko";
 import { toApiError } from "@/lib/errors";
+import { isSameOrigin } from "@/lib/http";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { fiatToTokenUnits, toCents } from "@/lib/money";
 import { resolveShare } from "@/lib/pricing";import { getTokenDisplays } from "@/lib/solana";
@@ -31,7 +32,10 @@ function isClose(actual: bigint, target: bigint, bps = 200n): boolean {
 }
 
 export async function POST(request: Request) {
-  if (!rateLimit(`quote:${clientKey(request)}`, 60)) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Bad request." }, { status: 403 });
+  }
+  if (!rateLimit(`quote:${clientKey(request)}`, 30)) {
     return NextResponse.json(
       { error: "Too many requests. Wait a moment and try again." },
       { status: 429 },

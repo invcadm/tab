@@ -56,11 +56,20 @@ function normalizeQuote(raw: unknown, source: "v1" | "v2"): JupiterQuote | null 
   const outString = String(outAmount);
   if (!/^\d+$/.test(inString) || !/^\d+$/.test(outString)) return null;
 
-  const impact = num(data.priceImpactPct);
+  const impactRaw = num(data.priceImpactPct);
+  // Both APIs document a fraction (0.0001 → 0.01%), but guard against a
+  // deployment returning percent already: never report a 100x number.
+  const impactPercent =
+    impactRaw === null || impactRaw < 0
+      ? 0
+      : impactRaw <= 1
+        ? impactRaw * 100
+        : impactRaw;
+
   return {
     inAmount: inString,
     outAmount: outString,
-    priceImpactPct: impact === null ? 0 : impact * 100,
+    priceImpactPct: impactPercent,
     swapMode: data.swapMode === "ExactOut" ? "ExactOut" : "ExactIn",
     source,
   };

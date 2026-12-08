@@ -143,14 +143,6 @@ export async function getTokenPrices(
   });
 }
 
-export async function getSupportedCurrencies(): Promise<Cached<string[]>> {
-  const result = await cg<string[]>("/simple/supported_vs_currencies", {
-    revalidate: 86_400,
-    ttl: 86_400,
-  });
-  return result;
-}
-
 export async function getTokenInfo(mint: string): Promise<Cached<unknown>> {
   return cg<unknown>(`/onchain/networks/solana/tokens/${mint}/info`, {
     revalidate: 600,
@@ -164,17 +156,6 @@ export async function getTokenPools(mint: string): Promise<Cached<unknown>> {
     revalidate: 120,
     ttl: 120,
   });
-}
-
-export async function getPoolOhlcv(poolAddress: string): Promise<Cached<unknown>> {
-  return cg<unknown>(
-    `/onchain/networks/solana/pools/${poolAddress}/ohlcv/hour`,
-    {
-      query: { aggregate: "1", limit: "24" },
-      revalidate: 300,
-      ttl: 300,
-    },
-  );
 }
 
 export type PriceResult = {

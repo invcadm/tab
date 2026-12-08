@@ -69,6 +69,8 @@ type BuildResponse = {
   transaction: string;
   requestId?: string | null;
   amountMicro?: string;
+  inAmount?: string;
+  outAmount?: string;
   exact?: boolean;
 };
 
@@ -78,6 +80,13 @@ type Receipt = {
   usdc: string;
   sentSymbol: string;
   sentAmount: string | null;
+  confirmed: boolean;
+};
+
+type PaidState = {
+  paid: boolean;
+  signature: string | null;
+  map: Record<number, boolean>;
 };
 
 type PaymentTx = ReturnType<typeof deserializeTransaction>;
@@ -175,6 +184,9 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
   );
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [paidState, setPaidState] = useState<PaidState | null>(null);
+  const [statusNonce, setStatusNonce] = useState(0);
+  const [payAgain, setPayAgain] = useState(false);
 
   const payerKey = publicKey?.toBase58() ?? null;
   const selectedParticipant =
@@ -183,6 +195,56 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
     ? toCents(selectedParticipant.share)
     : null;
   const needsTrust = mint !== USDC_MINT && mint !== SOL_MINT;
+  const settled = Boolean(paidState?.paid) && !payAgain;
+  const paidMap = paidState?.map ?? {};
+
+  // A share that already has a successful on-chain payment shouldn't be paid
+  // twice by accident. The reference key makes this exact per person.
+  useEffect(() => {
+    if (selected === null) {
+      setPaidState(null);
+      return;
+    }
+
+    let cancelled = false;
+    setPaidState(null);
+    setPayAgain(false);
+
+    (async () => {
+      try {
+        const response = await fetch("/api/status", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ payload }),
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        const participant = data.participants?.[selected];
+        if (!cancelled && participant) {
+          const map: Record<number, boolean> = {};
+          for (const row of data.participants ?? []) {
+            if (row && typeof row.index === "number") {
+              map[row.index] = Boolean(row.paid);
+            }
+          }
+          setPaidState({
+            paid: Boolean(participant.paid),
+            signature:
+              typeof participant.signature === "string"
+                ? participant.signature
+                : null,
+            map,
+          });
+        }
+      } catch {
+        // Status is advisory; payment still works if it fails.
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [payload, selected, statusNonce]);
 
   useEffect(() => {
     if (!tokens.length) return;
@@ -203,7 +265,7 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
   }, [mint]);
 
   useEffect(() => {
-    if (selected === null) {
+    if (selected === null || settled) {
       setQuote(null);
       setQuoteError(null);
       return;
@@ -252,7 +314,7 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [payload, selected, mint, payerKey, quoteNonce]);
+  }, [payload, selected, mint, payerKey, quoteNonce, settled]);
 
   useEffect(() => {
     if (!quote) return;
@@ -267,6 +329,7 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
 
   async function simulate(transaction: PaymentTx) {
     try {
+      // The branch keeps TypeScript on the right overload for each tx type.
       const result =
         transaction instanceof VersionedTransaction
           ? await connection.simulateTransaction(transaction)
@@ -323,6 +386,7 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
       await simulate(transaction);
 
       setPhase("signing");
+      // Same overload constraint as above.
       const signed =
         transaction instanceof VersionedTransaction
           ? await signTransaction(transaction)
@@ -330,11 +394,19 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
 
       setPhase("sending");
       const signedTransaction = serializeTransaction(signed);
+      const signedBy = publicKey.toBase58();
       const body =
         build.mode === "direct" || !build.requestId
-          ? { action: "send", signedTransaction }
+          ? {
+              action: "send",
+              payload,
+              payer: signedBy,
+              signedTransaction,
+            }
           : {
               action: "execute",
+              payload,
+              payer: signedBy,
               signedTransaction,
               requestId: build.requestId,
             };
@@ -349,17 +421,29 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
         throw new Error(send.error ?? "The payment didn't land. Check your wallet.");
       }
 
-      const outMicro = BigInt(quote.jupiter?.outAmount ?? quote.usdc.amountMicro);
+      const outMicro = BigInt(
+        build.outAmount ?? build.amountMicro ?? quote.usdc.amountMicro,
+      );
+      const sentUnits =
+        build.inAmount ??
+        (quote.tokenAmount !== null ? quote.tokenAmount : null);
       setReceipt({
         signature: send.signature,
         name: quote.participant.name,
         usdc: formatUsdcFixed(outMicro),
         sentSymbol: quote.input.symbol,
         sentAmount:
-          quote.tokenAmount !== null && quote.input.decimals !== null
-            ? formatUnits(BigInt(quote.tokenAmount), quote.input.decimals, 6)
+          sentUnits !== null && quote.input.decimals !== null
+            ? formatUnits(BigInt(sentUnits), quote.input.decimals, 6)
             : null,
+        confirmed: send.confirmed !== false,
       });
+      setPaidState((current) => ({
+        paid: true,
+        signature: send.signature,
+        map: { ...(current?.map ?? {}), [selected]: true },
+      }));
+      setStatusNonce((value) => value + 1);
       refresh();
     } catch (paymentError) {
       setError(friendly(paymentError));
@@ -380,11 +464,21 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-green text-white">
               <Check size={26} strokeWidth={2.5} />
             </div>
-            <Eyebrow className="mt-5">Settled on Solana</Eyebrow>
-            <h1 className="mt-2 font-display text-4xl tracking-tightest">Paid.</h1>
+            <Eyebrow className="mt-5">
+              {receipt.confirmed ? "Settled on Solana" : "Sent to Solana"}
+            </Eyebrow>
+            <h1 className="mt-2 font-display text-4xl tracking-tightest">
+              {receipt.confirmed ? "Paid." : "Sent."}
+            </h1>
             <p className="mt-2 text-sm text-muted">
-              {receipt.name} got{" "}
-              <span className="font-medium text-ink">{receipt.usdc} USDC</span>.
+              {receipt.confirmed ? (
+                <>
+                  {receipt.name} got{" "}
+                  <span className="font-medium text-ink">{receipt.usdc} USDC</span>.
+                </>
+              ) : (
+                <>Confirming the payment. This usually takes a few seconds.</>
+              )}
             </p>
             {receipt.sentAmount && (
               <p className="mt-1 text-xs text-muted">
@@ -469,14 +563,54 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
                       selected === index ? "text-cream/60" : "text-muted",
                     )}
                   >
-                    {formatFiat(toCents(participant.share), tab.currency)}
+                    {paidMap[index] ? (
+                      <span className="inline-flex items-center gap-1">
+                        <Check size={9} strokeWidth={3} /> paid
+                      </span>
+                    ) : (
+                      formatFiat(toCents(participant.share), tab.currency)
+                    )}
                   </span>
                 </button>
               ))}
             </div>
           </div>
 
-          {selected !== null && (
+          {selected !== null && paidState?.paid && (
+            <div className="mt-5 rounded-2xl border border-green/25 bg-green-soft/50 p-5 text-center">
+              <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-green text-white">
+                <Check size={18} strokeWidth={2.5} />
+              </span>
+              <p className="mt-3 text-sm font-medium text-ink">
+                This share is already settled.
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                {selectedParticipant?.n}&apos;s share has an on-chain payment, so
+                there&apos;s nothing left to pay.
+              </p>
+              <div className="mt-3 flex items-center justify-center gap-4">
+                {paidState.signature && (
+                  <a
+                    href={`https://solscan.io/tx/${paidState.signature}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] text-green underline decoration-green/30 underline-offset-4"
+                  >
+                    View payment <ExternalLink size={11} />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setPayAgain(true)}
+                  className="text-[11px] text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink"
+                >
+                  Still pay
+                </button>
+              </div>
+            </div>
+          )}
+
+          {selected !== null && !settled && (
             <div className="mt-5">
               {!publicKey ? (
                 <div className="rounded-2xl border border-dashed border-line-strong bg-paper/40 p-5 text-center">
@@ -547,7 +681,7 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
             </div>
           )}
 
-          {selected !== null && publicKey && (
+          {selected !== null && publicKey && !settled && (
             <div className="mt-5 space-y-3">
               {quoteLoading && (
                 <div className="flex items-center gap-2 rounded-2xl border border-line bg-cream px-4 py-4 text-sm text-muted">

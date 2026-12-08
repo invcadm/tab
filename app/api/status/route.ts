@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUsdcPriceFiat } from "@/lib/coingecko";
 import { toApiError } from "@/lib/errors";
-import { toCents, usdcMicroToFiatCents } from "@/lib/money";
+import { isSameOrigin } from "@/lib/http";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { toCents, usdcMicroToFiatCents, fiatToUsdcMicro } from "@/lib/money";
 import {
   getReferenceSignatures,
   getUsdcAta,
   getUsdcBalanceMicro,
+  verifyUsdcPayment,
 } from "@/lib/solana";
 import {
   decodeTab,
@@ -23,6 +26,16 @@ const schema = z.union([
 ]);
 
 export async function POST(request: Request) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Bad request." }, { status: 403 });
+  }
+  if (!rateLimit(`status:${clientKey(request)}`, 30)) {
+    return NextResponse.json(
+      { error: "Too many requests. Wait a moment and try again." },
+      { status: 429 },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -83,19 +96,48 @@ export async function POST(request: Request) {
       }),
     );
 
-    const participants = tab.participants.map((participant, index) => {
-      const success = signatureSets[index].rows.find((row) => !row.err);
-      return {
-        index,
-        name: participant.n,
-        shareFiatCents: toCents(participant.share).toString(),
-        paid: Boolean(success),
-        signature: success?.signature ?? null,
-      };
-    });
-
     const price = await getUsdcPriceFiat(tab.currency).catch(() => null);
     const priceValue = price?.price ?? null;
+
+    const outcomes = await Promise.all(
+      signatureSets.map(async (set, index) => {
+        const success = set.rows.find((row) => !row.err);
+        if (!success) {
+          return { paid: false, signature: null, verified: null as boolean | null };
+        }
+
+        // The reference alone can be spoofed with any cheap transaction, so
+        // confirm the host's USDC actually moved by the expected amount.
+        const shareCents = toCents(tab.participants[index].share);
+        const expected = priceValue
+          ? fiatToUsdcMicro(shareCents, priceValue)
+          : null;
+        const verified =
+          expected !== null && expected > 0n
+            ? await verifyUsdcPayment({
+                signature: success.signature,
+                host: tab.host,
+                minAmountMicro: expected,
+              }).catch(() => null)
+            : null;
+
+        return {
+          paid: verified !== false,
+          signature: success.signature,
+          verified,
+        };
+      }),
+    );
+
+    const participants = tab.participants.map((participant, index) => ({
+      index,
+      name: participant.n,
+      shareFiatCents: toCents(participant.share).toString(),
+      paid: outcomes[index].paid,
+      signature: outcomes[index].signature,
+      verified: outcomes[index].verified,
+    }));
+
     const collectedFiatCents =
       collected !== null && priceValue
         ? usdcMicroToFiatCents(collected, priceValue)

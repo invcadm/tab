@@ -20,9 +20,10 @@ Built for the **Long Tail hackathon** (Consumer Apps track, CoinGecko API × Sup
 
 ![Tab landing page with the create-tab card](docs/screenshots/landing.png)
 
-| Payer (mobile) | Organizer status (mobile) |
-| --- | --- |
-| ![Payer view](docs/screenshots/payer.png) | ![Organizer view](docs/screenshots/host.png) |
+<p>
+  <img src="docs/screenshots/payer.png" width="290" alt="Payer view on mobile" />
+  <img src="docs/screenshots/host.png" width="290" alt="Organizer status view on mobile" />
+</p>
 
 > Captured against the production build with a mainnet RPC and no wallet extension. The screenshots intentionally show the app's empty/connect states rather than mocked balances.
 
@@ -43,9 +44,12 @@ Production build:
 ```bash
 npm run build
 npm start
+npm run check    # money math, link validation, relay guards (no network)
 ```
 
 A wallet is only needed to create a tab or pay. Viewing an organizer page and decoding a link work without one. CoinGecko market data and Jupiter swaps degrade gracefully when a key is missing: the UI shows an amber "no data" state instead of inventing a green check.
+
+`npm run check` runs `tests/relay.test.ts` with `tsx`. It builds synthetic Solana transactions and asserts that the money conversions round-trip, tampered links are rejected, and the API only relays a transaction signed by the claimed payer and paying the tab's host.
 
 ### Environment variables
 
@@ -61,6 +65,17 @@ A wallet is only needed to create a tab or pay. Viewing an organizer page and de
 | `NEXT_PUBLIC_APP_URL` | public | No | Canonical origin for metadata and share links. |
 
 Never commit `.env.local`. `.gitignore` already excludes it.
+
+---
+
+## Try the full flow
+
+1. Connect a wallet on `/` and create a tab (for example $56.40 across three people).
+2. Open the payer link on a phone or in a second browser profile, pick your name, and connect a wallet.
+3. Pay with USDC (direct SPL transfer) or another token such as SOL (Jupiter swap). Approve once.
+4. The organizer page updates every 15 seconds: direct USDC payments are matched to the person, swap payments show as received balance.
+
+Fund demo wallets with a few dollars first. To see the safety card, select an unfamiliar SPL token with a small balance.
 
 ---
 
@@ -138,7 +153,7 @@ Design choices:
 - **Wallet connection** via `@solana/wallet-adapter-react` with Phantom and Solflare adapters; the wallet modal is restyled to match Tab.
 - **Direct USDC payment** (`@solana/spl-token`): `createTransferCheckedInstruction` from the payer's USDC ATA to the organizer's ATA, with an idempotent ATA create for the organizer when needed. A Solana Pay-style read-only **reference key** is appended to the transfer instruction, plus a memo. The payer signs in their wallet; the signed transaction is sent through the server's Helius RPC and confirmed by polling signature status.
 - **Token swap payment** (Jupiter): the server requests an order with `taker=payer` and `receiver=organizer`, so USDC lands directly in the organizer's wallet. The payer signs; the signed transaction goes back through `/api/pay` to Jupiter `/execute` for managed landing. If v2 is unavailable, the app falls back to v1 `/quote` + `/swap` with `destinationTokenAccount` set to the organizer's USDC ATA, then sends the signed transaction over RPC.
-- **Status without a database**: each participant gets a deterministic PDA derived from the tab's `ref` and their name/index. Direct payments include that reference on-chain, so `getSignaturesForAddress` can mark a specific person paid. Total received is `current organizer USDC balance − baseline` (clamped at zero).
+- **Status without a database**: each participant gets a deterministic PDA derived from the tab's `ref` and their name/index. Direct payments include that reference on-chain. A reference key is public, so a mention alone proves nothing: the server reads the transaction's token balances and only marks a share paid when the host's USDC actually increased by the expected amount (5% tolerance). Total received is `current organizer USDC balance − baseline` (clamped at zero).
 - **No custody, no custom program.** Funds move directly from payer to organizer. Tab never holds money and never asks for a private key.
 
 Amounts are always bigint: fiat in cents, tokens in base units (lamports, micro-USDC, mint decimals). No floating-point arithmetic is used for settlement amounts.
@@ -147,12 +162,21 @@ Amounts are always bigint: fiat in cents, tokens in base units (lamports, micro-
 
 ## Security model and limitations
 
-- **The link is trusted input.** Anyone can edit the payload (including their share or the recipient). There is no program enforcing the split. The organizer's protection is that they see what actually arrives in their wallet. This is an honest consequence of a no-database, no-custody design.
+- **The link is trusted input.** Anyone can edit the payload (including their share or the recipient). There is no program enforcing the split. The organizer's protection is that they see what actually arrives in their wallet. This is an honest consequence of a no-database, no-custody design. Guard rails: shares that add up to more than the bill are rejected, every amount and count is bounded, and recipient/mint values must be valid public keys.
+- **The API is not an open relay.** `/api/pay` accepts only signed transactions whose fee payer is the claimed wallet and, for legacy transactions, whose account list and token transfer name the tab organizer's USDC account. Jupiter executions additionally require a well-formed request ID. A caller cannot use the endpoint to broadcast unrelated transactions.
+- **Paid status is verified, not inferred.** A reference key is public, so mention alone is spoofable. Before a person is marked paid the server inspects the transaction's pre/post token balances and requires a real USDC credit to the organizer.
+- **No accidental double payment.** When a share already has a verified payment, the payer sees "already settled" with the transaction link and no pay button; an explicit "Still pay" link exists for edge cases.
+- **CSRF and abuse.** State-changing routes reject cross-origin browser requests, are rate-limited per IP, and send `no-store` on per-request data. Responses carry `nosniff`, `DENY` framing, a strict referrer policy, and a restrictive permissions policy.
 - **Balance delta is approximate.** Other USDC sent to the organizer after tab creation can inflate "collected". Per-person status only works for direct USDC payments that carry the reference; swap payments show up as balance delta ("other USDC received").
+- **Confirmation is bounded.** Sends return within ~10 seconds. If Solana has not confirmed by then the receipt says "Sent" (with the signature) instead of claiming settlement.
 - **No baseline, no total.** If the organizer's balance could not be read at creation, the organizer page falls back to matched payments and says so.
 - **Safety card is a heuristic**, built from third-party on-chain data. It is not an audit or a guarantee. The $50k liquidity threshold and top-10 concentration warning are deliberately conservative rules of thumb.
-- **Best-effort rate limiting** is in-memory per serverless instance; it is a speed bump for the open transaction-building endpoints, not a hard guarantee.
+- **Best-effort rate limiting** is in-memory per serverless instance; it is a speed bump, not a hard guarantee. Put a real limiter in front for production scale.
 - **RPC/API availability.** Helius, CoinGecko and Jupiter can be down or rate-limited. The app shows what it knows, labels stale data, and never silently substitutes a fake price.
+
+### Dependency advisories
+
+`npm audit` reports advisories inherited from the Solana 1.x toolchain (`bigint-buffer` via `@solana/spl-token`, `jayson`/`stream-json`/`uuid` via `@solana/web3.js` and the Solflare adapter) plus Next's bundled PostCSS. None are reachable from user input in this app: the server never parses attacker-sized buffers, never streams JSON-RPC through `jayson`, and never compiles user-supplied CSS. The suggested fixes are breaking downgrades or upgrades (web3.js 3 / Next 16) that the wallet-adapter stack does not support yet. Zod was upgraded to a patched release, and the project builds and passes `npm run check` on the current tree.
 
 ## Privacy
 
