@@ -81,11 +81,13 @@ export function CreateTab() {
   }
 
   async function createTab() {
-    if (!valid || totalCents === null) return;
+    // Always let the first click open the wallet modal, even before the form is
+    // filled; otherwise the primary button appears to do nothing.
     if (!publicKey) {
       setVisible(true);
       return;
     }
+    if (!valid || totalCents === null) return;
 
     setBusy(true);
     setNote(null);

@@ -196,6 +196,14 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
   const settled = Boolean(paidState?.paid) && !payAgain;
   const paidMap = paidState?.map ?? {};
 
+  // Large wallets can hold hundreds of SPL tokens. Show the most valuable few
+  // in the picker and always keep the current selection visible.
+  const visibleTokens = tokens.slice(0, 12);
+  if (mint && !visibleTokens.some((token) => token.mint === mint)) {
+    const current = tokens.find((token) => token.mint === mint);
+    if (current) visibleTokens.push(current);
+  }
+
   // A share that already has a successful on-chain payment shouldn't be paid
   // twice by accident. The reference key makes this exact per person.
   useEffect(() => {
@@ -638,7 +646,7 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
                     </button>
                   </div>
                   <div className="no-scrollbar -mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1">
-                    {tokens.map((token) => (
+                    {visibleTokens.map((token) => (
                       <button
                         key={token.mint}
                         type="button"
@@ -673,6 +681,12 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
                         No tokens found in this wallet.
                       </span>
                     )}
+                    {!tokensLoading &&
+                      tokens.length > visibleTokens.length && (
+                        <span className="shrink-0 self-center px-1 text-[10px] text-muted">
+                          +{tokens.length - visibleTokens.length} more
+                        </span>
+                      )}
                   </div>
                 </>
               )}
@@ -871,7 +885,11 @@ function QuoteView({
 }) {
   const tokenAmount =
     quote.tokenAmount !== null && quote.input.decimals !== null
-      ? formatUnits(BigInt(quote.tokenAmount), quote.input.decimals, 6)
+      ? formatUnits(
+          BigInt(quote.tokenAmount),
+          quote.input.decimals,
+          quote.input.mint === USDC_MINT ? 2 : 6,
+        )
       : null;
   const outMicro = BigInt(quote.jupiter?.outAmount ?? quote.usdc.amountMicro);
 
