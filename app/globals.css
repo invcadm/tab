@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+    ui-serif, serif;
+  --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, Consolas,
+    monospace;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-paper text-ink;
+    font-family: var(--font-sans);
+    background-image:
+      radial-gradient(1100px 560px at 88% -12%, rgba(228, 87, 46, 0.1), transparent 62%),
+      radial-gradient(900px 520px at -8% 18%, rgba(32, 122, 79, 0.06), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: #e4572e;
+    color: #fffdf7;
+  }
+
+  :focus-visible {
+    outline: 2px solid #e4572e;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .summary-none::-webkit-details-marker {
+    display: none;
+  }
+
+  .summary-none {
+    list-style: none;
+  }
+}
+
+/* ── Wallet adapter modal, restyled to match Tab ───────────────── */
+
+.wallet-adapter-modal-overlay {
+  background: rgba(23, 20, 15, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.wallet-adapter-modal-wrapper {
+  background: #fffdf7 !important;
+  border-radius: 24px !important;
+  border: 1px solid #e2dacb;
+  box-shadow: 0 30px 80px -30px rgba(23, 20, 15, 0.5);
+  font-family: var(--font-sans);
+  max-width: 400px;
+  width: calc(100% - 32px);
+}
+
+.wallet-adapter-modal-title {
+  color: #17140f !important;
+  font-family: var(--font-display);
+  font-weight: 500 !important;
+  letter-spacing: -0.02em;
+  font-size: 24px !important;
+  line-height: 1.2 !important;
+  padding: 30px 30px 12px !important;
+}
+
+.wallet-adapter-modal-button-close {
+  background: #f6f1e7 !important;
+  top: 20px !important;
+  right: 20px !important;
+}
+
+.wallet-adapter-modal-button-close svg {
+  fill: #726a5c !important;
+}
+
+.wallet-adapter-modal-list {
+  margin: 8px 20px 20px !important;
+}
+
+.wallet-adapter-modal-list li {
+  margin: 6px 0 !important;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button {
+  background: #f6f1e7 !important;
+  color: #17140f !important;
+  border-radius: 14px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  height: 52px !important;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button:hover {
+  background: #efe7d7 !important;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button-end-icon,
+.wallet-adapter-modal-list .wallet-adapter-button-start-icon {
+  height: 22px;
+  width: 22px;
+}
+
+.wallet-adapter-modal-list-more {
+  color: #726a5c !important;
+  font-family: var(--font-sans) !important;
+  margin: 0 20px 20px !important;
+}
+
+.wallet-adapter-collapse {
+  background: transparent !important;
+}
