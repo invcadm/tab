@@ -38,17 +38,17 @@ export function WalletButton({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-full border border-line bg-cream py-1 pl-3 pr-1",
+        "inline-flex h-9 items-center gap-0.5 rounded-control border border-line bg-paper pl-2.5 pr-1",
         className,
       )}
     >
-      <span className="font-mono text-xs text-ink">
+      <span className="font-mono text-[11px] text-ink">
         {shortAddress(publicKey.toBase58())}
       </span>
       <button
         type="button"
         aria-label="Copy wallet address"
-        className="rounded-full p-1.5 text-muted transition-colors hover:bg-paper hover:text-ink"
+        className="rounded-[6px] p-1.5 text-muted transition-colors hover:bg-surface hover:text-ink"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(publicKey.toBase58());
@@ -59,15 +59,15 @@ export function WalletButton({
           }
         }}
       >
-        {copied ? <Check size={14} /> : <Copy size={14} />}
+        {copied ? <Check size={13} /> : <Copy size={13} />}
       </button>
       <button
         type="button"
         aria-label="Disconnect wallet"
-        className="rounded-full p-1.5 text-muted transition-colors hover:bg-paper hover:text-ink"
+        className="rounded-[6px] p-1.5 text-muted transition-colors hover:bg-surface hover:text-ink"
         onClick={() => disconnect()}
       >
-        <LogOut size={14} />
+        <LogOut size={13} />
       </button>
     </div>
   );

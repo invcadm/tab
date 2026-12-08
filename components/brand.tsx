@@ -4,16 +4,19 @@ import { cn } from "@/lib/cn";
 export function Brand({
   className,
   href = "/",
+  size = "sm",
 }: {
   className?: string;
   href?: string;
+  size?: "sm" | "lg";
 }) {
   return (
     <Link
       href={href}
       aria-label="Tab home"
       className={cn(
-        "font-display text-[26px] leading-none tracking-tightest text-ink",
+        "font-sans font-semibold leading-none tracking-[-0.03em] text-ink",
+        size === "sm" ? "text-[17px]" : "text-[24px]",
         className,
       )}
     >
@@ -30,12 +33,7 @@ export function Eyebrow({
   className?: string;
 }) {
   return (
-    <p
-      className={cn(
-        "font-mono text-[11px] uppercase tracking-[0.18em] text-muted",
-        className,
-      )}
-    >
+    <p className={cn("text-[13px] font-medium text-accent", className)}>
       {children}
     </p>
   );

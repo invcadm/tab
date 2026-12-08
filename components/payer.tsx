@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { VersionedTransaction } from "@solana/web3.js";
-import { motion } from "framer-motion";import {
+import { motion } from "framer-motion";
+import {
   ArrowRight,
   ArrowUpRight,
   Check,
@@ -14,12 +15,7 @@ import { motion } from "framer-motion";import {
   Wallet,
 } from "lucide-react";
 import type { TrustLevel } from "@/lib/trust";
-import {
-  SOL_MINT,
-  USDC_MINT,
-  decodeTab,
-  type TabPayload,
-} from "@/lib/tab";
+import { SOL_MINT, USDC_MINT, decodeTab, type TabPayload } from "@/lib/tab";
 import {
   formatFiat,
   formatFiatValue,
@@ -113,15 +109,15 @@ function friendly(error: unknown): string {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pb-8 pt-5 sm:px-6">
+    <main className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col px-5 pb-8 pt-5">
       <header className="flex items-center justify-between">
         <Brand />
         <Badge variant="neutral">
-          <span className="h-1.5 w-1.5 rounded-full bg-green" /> Solana
+          <span className="h-1.5 w-1.5 rounded-full bg-positive" /> Solana
         </Badge>
       </header>
       <div className="mt-6 flex-1">{children}</div>
-      <footer className="mt-8 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+      <footer className="mt-8 text-center text-[11px] text-muted">
         Settles in USDC · Prices by CoinGecko · No custody
       </footer>
     </main>
@@ -144,10 +140,12 @@ export function Payer({ payload }: { payload: string }) {
     return (
       <Shell>
         <Card className="p-6 text-center">
-          <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-amber-soft text-amber">
+          <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-warning-bg text-warning">
             <TriangleAlert size={22} />
           </div>
-          <h1 className="mt-4 font-display text-2xl">This link doesn&apos;t work</h1>
+          <h1 className="mt-4 text-2xl font-semibold tracking-[-0.02em]">
+            This link doesn&apos;t work
+          </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">{decoded.error}</p>
           <a
             href="/"
@@ -461,13 +459,13 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
           transition={{ duration: 0.2 }}
         >
           <Card className="p-6 text-center sm:p-8">
-            <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-green text-white">
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent text-white">
               <Check size={26} strokeWidth={2.5} />
             </div>
             <Eyebrow className="mt-5">
               {receipt.confirmed ? "Settled on Solana" : "Sent to Solana"}
             </Eyebrow>
-            <h1 className="mt-2 font-display text-4xl tracking-tightest">
+            <h1 className="mt-2 text-[36px] font-semibold tracking-[-0.035em]">
               {receipt.confirmed ? "Paid." : "Sent."}
             </h1>
             <p className="mt-2 text-sm text-muted">
@@ -517,20 +515,20 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
   return (
     <Shell>
       <Card className="overflow-hidden">
-        <div className="border-b border-line bg-paper/60 px-5 py-4">
+        <div className="border-b border-line px-5 py-5">
           <div className="flex items-center justify-between">
             <Eyebrow>Your share</Eyebrow>
-            <span className="font-mono text-[10px] text-muted">
+            <span className="text-[11px] text-muted">
               {tab.currency} · {tab.participants.length}{" "}
               {tab.participants.length === 1 ? "person" : "people"}
             </span>
           </div>
-          <p className="mt-2 font-display text-[52px] leading-none tracking-tightest tnum">
+          <p className="amount mt-2 text-ink">
             {selectedShareCents !== null
               ? formatFiat(selectedShareCents, tab.currency)
               : formatFiat(toCents(tab.total), tab.currency)}
           </p>
-          <p className="mt-1.5 text-xs text-muted">
+          <p className="mt-1.5 text-[13px] text-muted">
             {selectedParticipant
               ? `${selectedParticipant.n}'s share`
               : "Pick your name to see your share"}
@@ -539,7 +537,7 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
 
         <div className="p-5">
           <div>
-            <Eyebrow className="text-[10px]">Who are you?</Eyebrow>
+            <Eyebrow className="text-[12px]">Who are you?</Eyebrow>
             <div className="mt-2 flex flex-wrap gap-2">
               {tab.participants.map((participant, index) => (
                 <button
@@ -550,17 +548,17 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
                     setError(null);
                   }}
                   className={cn(
-                    "rounded-full border px-3 py-1.5 text-[13px] transition-colors",
+                    "rounded-control border px-3 py-2 text-[13px] transition-colors",
                     selected === index
-                      ? "border-ink bg-ink text-cream"
-                      : "border-line bg-cream text-ink hover:border-line-strong",
+                      ? "border-ink bg-ink text-white"
+                      : "border-line bg-paper text-ink hover:bg-surface",
                   )}
                 >
                   {participant.n}
                   <span
                     className={cn(
-                      "ml-1.5 font-mono text-[10px]",
-                      selected === index ? "text-cream/60" : "text-muted",
+                      "ml-1.5 text-[11px] tabular",
+                      selected === index ? "text-white/55" : "text-muted",
                     )}
                   >
                     {paidMap[index] ? (
@@ -577,8 +575,8 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
           </div>
 
           {selected !== null && paidState?.paid && (
-            <div className="mt-5 rounded-2xl border border-green/25 bg-green-soft/50 p-5 text-center">
-              <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-green text-white">
+            <div className="mt-5 rounded-card border border-line bg-surface p-5 text-center">
+              <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-accent text-white">
                 <Check size={18} strokeWidth={2.5} />
               </span>
               <p className="mt-3 text-sm font-medium text-ink">
@@ -594,7 +592,7 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
                     href={`https://solscan.io/tx/${paidState.signature}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] text-green underline decoration-green/30 underline-offset-4"
+                    className="inline-flex items-center gap-1 text-[11px] text-accent underline decoration-accent/30 underline-offset-4"
                   >
                     View payment <ExternalLink size={11} />
                   </a>
@@ -613,8 +611,8 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
           {selected !== null && !settled && (
             <div className="mt-5">
               {!publicKey ? (
-                <div className="rounded-2xl border border-dashed border-line-strong bg-paper/40 p-5 text-center">
-                  <span className="mx-auto grid h-10 w-10 place-items-center rounded-full border border-line bg-cream text-ink">
+                <div className="rounded-card border border-line bg-surface p-5 text-center">
+                  <span className="mx-auto grid h-10 w-10 place-items-center rounded-full border border-line bg-paper text-ink">
                     <Wallet size={18} />
                   </span>
                   <p className="mt-3 text-sm font-medium">Connect a wallet to pay</p>
@@ -626,11 +624,11 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
               ) : (
                 <>
                   <div className="flex items-center justify-between">
-                    <Eyebrow className="text-[10px]">Pay with</Eyebrow>
+                    <Eyebrow className="text-[12px]">Pay with</Eyebrow>
                     <button
                       type="button"
                       onClick={refresh}
-                      className="inline-flex items-center gap-1 text-[10px] text-muted transition-colors hover:text-ink"
+                      className="inline-flex items-center gap-1 text-[11px] text-muted transition-colors hover:text-ink"
                     >
                       <RefreshCw
                         size={11}
@@ -646,10 +644,10 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
                         type="button"
                         onClick={() => setMint(token.mint)}
                         className={cn(
-                          "shrink-0 rounded-xl border px-3 py-2 text-left transition-colors",
+                          "shrink-0 rounded-control border px-3 py-2 text-left transition-colors",
                           mint === token.mint
-                            ? "border-ink bg-ink text-cream"
-                            : "border-line bg-cream text-ink hover:border-line-strong",
+                            ? "border-ink bg-ink text-white"
+                            : "border-line bg-paper text-ink hover:bg-surface",
                         )}
                       >
                         <span className="block text-xs font-semibold leading-none">
@@ -657,8 +655,8 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
                         </span>
                         <span
                           className={cn(
-                            "mt-1 block font-mono text-[10px] leading-none tnum",
-                            mint === token.mint ? "text-cream/60" : "text-muted",
+                            "mt-1 block text-[10px] leading-none tabular",
+                            mint === token.mint ? "text-white/55" : "text-muted",
                           )}
                         >
                           {formatUnits(token.amount, token.decimals, 4)}
@@ -684,13 +682,13 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
           {selected !== null && publicKey && !settled && (
             <div className="mt-5 space-y-3">
               {quoteLoading && (
-                <div className="flex items-center gap-2 rounded-2xl border border-line bg-cream px-4 py-4 text-sm text-muted">
+                <div className="flex items-center gap-2 rounded-card border border-line bg-paper px-4 py-4 text-sm text-muted">
                   <Spinner /> Getting the best route…
                 </div>
               )}
 
               {quoteError && !quoteLoading && (
-                <div className="flex gap-2 rounded-2xl border border-amber/25 bg-amber-soft p-4 text-xs leading-relaxed text-amber">
+                <div className="flex gap-2 rounded-card border border-warning/25 bg-warning-bg/60 p-4 text-xs leading-relaxed text-warning">
                   <TriangleAlert size={14} className="mt-0.5 shrink-0" />
                   {quoteError}
                 </div>
@@ -715,8 +713,8 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
               )}
 
               {quote && (
-                <details className="summary-none group rounded-2xl border border-line bg-cream/60">
-                  <summary className="flex cursor-pointer items-center justify-between px-4 py-3 text-xs font-medium">
+                <details className="summary-none group rounded-card border border-line bg-paper">
+                  <summary className="flex cursor-pointer items-center justify-between px-4 py-3 text-[13px] font-medium">
                     Why this amount?
                     <ChevronDown
                       size={14}
@@ -780,7 +778,7 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
               )}
 
               {error && (
-                <div className="flex gap-2 rounded-xl bg-red-soft px-3 py-2.5 text-xs leading-relaxed text-red">
+                <div className="flex gap-2 rounded-control bg-danger-bg px-3 py-2.5 text-xs leading-relaxed text-danger">
                   <TriangleAlert size={14} className="mt-0.5 shrink-0" />
                   {error}
                 </div>
@@ -807,7 +805,6 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
                   </div>
                 ) : (
                   <Button
-                    variant="accent"
                     size="lg"
                     className="w-full"
                     onClick={() => void pay()}
@@ -838,7 +835,7 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
                   </Button>
                 ))}
 
-              <p className="text-center text-[10px] text-muted">
+              <p className="text-center text-[11px] text-muted">
                 One approval in your wallet. No subscription, no custody.
               </p>
             </div>
@@ -847,7 +844,9 @@ function PayerInner({ tab, payload }: { tab: TabPayload; payload: string }) {
       </Card>
 
       <div className="mt-4 flex items-center justify-between px-1 text-[11px] text-muted">
-        <span className="font-mono">Organizer {shortAddress(tab.host)}</span>
+        <span className="font-mono text-[10px]">
+          Organizer {shortAddress(tab.host)}
+        </span>
         <a
           href={`/t/${payload}/host`}
           className="inline-flex items-center gap-1 transition-colors hover:text-ink"
@@ -877,18 +876,18 @@ function QuoteView({
   const outMicro = BigInt(quote.jupiter?.outAmount ?? quote.usdc.amountMicro);
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-ink text-cream">
-      <div className="p-4">
+    <div className="overflow-hidden rounded-card bg-ink text-white">
+      <div className="p-4 sm:p-5">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-cream/45">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-white/45">
               You send
             </p>
-            <p className="mt-1 truncate font-display text-2xl tracking-tight tnum">
+            <p className="mt-1.5 truncate text-[22px] font-semibold tracking-[-0.02em] tabular">
               {tokenAmount ?? "…"}{" "}
-              <span className="text-base text-cream/60">{quote.input.symbol}</span>
+              <span className="text-[15px] text-white/60">{quote.input.symbol}</span>
             </p>
-            <p className="mt-0.5 text-[11px] text-cream/45">
+            <p className="mt-0.5 text-[11px] text-white/45">
               ≈{" "}
               {formatFiat(
                 BigInt(quote.participant.shareFiatCents),
@@ -896,20 +895,20 @@ function QuoteView({
               )}
             </p>
           </div>
-          <ArrowRight size={15} className="mt-6 shrink-0 text-cream/25" />
+          <ArrowRight size={15} className="mt-6 shrink-0 text-white/25" />
           <div className="min-w-0 text-right">
-            <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-cream/45">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-white/45">
               They get
             </p>
-            <p className="mt-1 truncate font-display text-2xl tracking-tight tnum">
+            <p className="mt-1.5 truncate text-[22px] font-semibold tracking-[-0.02em] tabular">
               {formatUsdcFixed(outMicro)}{" "}
-              <span className="text-base text-cream/60">USDC</span>
+              <span className="text-[15px] text-white/60">USDC</span>
             </p>
-            <p className="mt-0.5 text-[11px] text-cream/45">on Solana</p>
+            <p className="mt-0.5 text-[11px] text-white/45">on Solana</p>
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-cream/10 pt-3 font-mono text-[10px] text-cream/50">
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-white/10 pt-3 text-[11px] text-white/50">
           <span>
             Fee{" "}
             {quote.fee.fiat !== null
@@ -930,7 +929,7 @@ function QuoteView({
               type="button"
               onClick={onRefresh}
               aria-label="Refresh quote"
-              className="rounded-full p-0.5 transition-colors hover:bg-cream/10"
+              className="rounded-full p-0.5 transition-colors hover:bg-white/10"
             >
               <RefreshCw size={10} />
             </button>
@@ -939,7 +938,7 @@ function QuoteView({
       </div>
 
       {quote.warnings.length > 0 && (
-        <div className="space-y-1 border-t border-cream/10 bg-cream/[0.04] px-4 py-2.5">
+        <div className="space-y-1 border-t border-white/10 bg-white/[0.04] px-4 py-2.5">
           {quote.warnings.slice(0, 3).map((warning) => (
             <p
               key={warning}
@@ -957,9 +956,9 @@ function QuoteView({
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 font-mono text-[10px]">
+    <div className="flex items-baseline justify-between gap-3 text-[11px]">
       <span className="text-muted">{label}</span>
-      <span className="text-right text-ink/80">{value}</span>
+      <span className="text-right text-ink/80 tabular">{value}</span>
     </div>
   );
 }

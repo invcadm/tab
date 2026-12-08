@@ -4,14 +4,14 @@ import { cn } from "@/lib/cn";
 
 const buttonVariants = {
   primary:
-    "bg-ink text-cream hover:bg-ink-soft active:translate-y-px shadow-[0_1px_0_rgba(255,255,255,0.08)_inset]",
+    "bg-ink text-white hover:opacity-90 active:translate-y-px",
   accent:
-    "bg-accent text-white hover:bg-[#cf4a25] active:translate-y-px shadow-[0_1px_0_rgba(255,255,255,0.18)_inset]",
+    "bg-accent text-white hover:bg-accent-ink active:translate-y-px",
   outline:
-    "border border-line-strong bg-cream text-ink hover:bg-paper active:translate-y-px",
-  ghost: "text-ink hover:bg-ink/[0.06]",
-  soft: "bg-accent-soft text-accent hover:bg-[#f8ded1]",
-  danger: "bg-red text-white hover:bg-[#98201a]",
+    "border border-line bg-paper text-ink hover:bg-surface active:translate-y-px",
+  ghost: "text-ink hover:bg-surface",
+  soft: "bg-accent-bg text-accent hover:bg-[#e3e9ff]",
+  danger: "bg-danger text-white hover:bg-[#b42318]",
 } as const;
 
 const buttonSizes = {
@@ -27,7 +27,7 @@ export type ButtonProps = React.ComponentProps<"button"> & {
 };
 
 const buttonBase =
-  "inline-flex select-none items-center justify-center rounded-full font-medium transition-colors disabled:pointer-events-none disabled:opacity-45";
+  "inline-flex select-none items-center justify-center rounded-control font-medium transition-colors disabled:pointer-events-none disabled:opacity-40";
 
 export function buttonClasses({
   className,
@@ -64,7 +64,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-3xl border border-line bg-cream shadow-card",
+        "rounded-card border border-line bg-paper shadow-raise",
         className,
       )}
       {...props}
@@ -79,7 +79,7 @@ export function Input({
   return (
     <input
       className={cn(
-        "h-11 w-full rounded-xl border border-line bg-cream px-3.5 text-[15px] text-ink placeholder:text-muted/55 focus:border-ink focus:outline-none focus:ring-4 focus:ring-ink/[0.05] disabled:opacity-50",
+        "h-11 w-full rounded-control border border-line bg-paper px-3.5 text-[15px] text-ink placeholder:text-muted/50 focus:border-ink focus:outline-none focus:ring-4 focus:ring-ink/[0.04] disabled:opacity-50",
         className,
       )}
       {...props}
@@ -95,7 +95,7 @@ export function Select({
   return (
     <div className={cn("relative", className)}>
       <select
-        className="h-11 w-full appearance-none rounded-xl border border-line bg-cream pl-3 pr-9 text-[14px] font-medium text-ink focus:border-ink focus:outline-none focus:ring-4 focus:ring-ink/[0.05]"
+        className="h-11 w-full appearance-none rounded-control border border-line bg-paper pl-3 pr-9 text-[14px] font-medium text-ink focus:border-ink focus:outline-none focus:ring-4 focus:ring-ink/[0.04]"
         {...props}
       >
         {children}
@@ -114,22 +114,19 @@ export function Label({
 }: React.ComponentProps<"label">) {
   return (
     <label
-      className={cn(
-        "font-mono text-[10px] uppercase tracking-[0.16em] text-muted",
-        className,
-      )}
+      className={cn("text-[12px] font-medium text-muted", className)}
       {...props}
     />
   );
 }
 
 const badgeVariants = {
-  neutral: "bg-paper text-muted border-line",
-  ink: "bg-ink text-cream border-ink",
-  accent: "bg-accent-soft text-accent border-transparent",
-  good: "bg-green-soft text-green border-transparent",
-  warn: "bg-amber-soft text-amber border-transparent",
-  bad: "bg-red-soft text-red border-transparent",
+  neutral: "bg-surface text-muted border-line",
+  ink: "bg-ink text-white border-ink",
+  accent: "bg-accent-bg text-accent border-transparent",
+  good: "bg-positive-bg text-positive border-transparent",
+  warn: "bg-warning-bg text-warning border-transparent",
+  bad: "bg-danger-bg text-danger border-transparent",
 } as const;
 
 export function Badge({
@@ -142,7 +139,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[5px] text-[11px] font-medium leading-none",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[5px] text-[12px] font-medium leading-none",
         badgeVariants[variant],
         className,
       )}

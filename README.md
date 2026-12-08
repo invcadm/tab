@@ -201,6 +201,7 @@ Deploy to Vercel. Set the server variables in the project environment (never in 
 - Settlement and wallet integration: **Solana**, with **Jupiter** for swaps and **Helius** for RPC.
 - Icons: **Lucide**.
 - QR generation: **qrcode**.
+- Visual direction referenced from [Draw](https://draw-fin.vercel.app/): the white paper, electric-blue accent, Inter type scale, and floating-card hero. Tab's components, copy, and flows are its own.
 
 ## License
 

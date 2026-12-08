@@ -5,14 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { Keypair } from "@solana/web3.js";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Copy,
-  Plus,
-  X,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Copy, Plus, X } from "lucide-react";
 import {
   encodeTab,
   FIATS,
@@ -26,7 +19,7 @@ import {
   parseMoneyToCents,
   shortAddress,
 } from "@/lib/money";
-import { Badge, Button, Card, Input, Label, Select, Spinner, buttonClasses } from "./ui";
+import { Badge, Button, Card, Label, Select, Spinner } from "./ui";
 import { WalletButton } from "./wallet-button";
 
 type Person = { id: number; name: string };
@@ -170,24 +163,24 @@ export function CreateTab() {
       {created ? (
         <motion.div
           key="share"
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
+          exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.18 }}
         >
-          <Card className="overflow-hidden">
-            <div className="flex items-center gap-2 border-b border-line bg-green-soft px-5 py-3 text-[13px] font-medium text-green">
-              <span className="grid h-5 w-5 place-items-center rounded-full bg-green text-white">
+          <Card className="overflow-hidden" id="share">
+            <div className="flex items-center gap-2 border-b border-line bg-positive-bg px-5 py-3 text-[13px] font-medium text-positive">
+              <span className="grid h-5 w-5 place-items-center rounded-full bg-positive text-white">
                 <Check size={12} strokeWidth={3} />
               </span>
               Tab created
-              <span className="ml-auto font-mono text-[10px] uppercase tracking-wider text-green/70">
+              <span className="ml-auto font-mono text-[11px] text-positive/70">
                 {created.count} people · {formatFiat(created.totalCents, currency)}
               </span>
             </div>
 
             <div className="p-5 sm:p-6">
-              <div className="mx-auto w-40 rounded-2xl border border-line bg-cream p-2 shadow-ring">
+              <div className="mx-auto w-40 rounded-card border border-line bg-paper p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`/api/qr?data=${encodeURIComponent(created.url)}`}
@@ -196,11 +189,11 @@ export function CreateTab() {
                 />
               </div>
 
-              <p className="mt-4 text-center text-sm text-muted">
+              <p className="mt-4 text-center text-[13px] text-muted">
                 Anyone with this link can pay you.
               </p>
 
-              <div className="mt-3 flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-2">
+              <div className="mt-3 flex items-center gap-2 rounded-control border border-line bg-surface px-3 py-2">
                 <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink">
                   {created.url}
                 </span>
@@ -208,14 +201,14 @@ export function CreateTab() {
                   type="button"
                   onClick={() => copy(created.url)}
                   aria-label="Copy tab link"
-                  className="rounded-full p-1.5 text-muted transition-colors hover:bg-cream hover:text-ink"
+                  className="rounded-full p-1.5 text-muted transition-colors hover:bg-paper hover:text-ink"
                 >
                   {copied ? <Check size={14} /> : <Copy size={14} />}
                 </button>
               </div>
 
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                <Button variant="primary" onClick={() => copy(created.url)}>
+                <Button onClick={() => copy(created.url)}>
                   {copied ? (
                     <>
                       <Check size={15} /> Copied
@@ -228,10 +221,7 @@ export function CreateTab() {
                 </Button>
                 <a
                   href={created.hostUrl}
-                  className={buttonClasses({
-                    variant: "outline",
-                    className: "w-full",
-                  })}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-control border border-line bg-paper px-5 text-sm font-medium text-ink transition-colors hover:bg-surface"
                 >
                   Organizer view <ArrowUpRight size={15} />
                 </a>
@@ -243,7 +233,7 @@ export function CreateTab() {
                   setCreated(null);
                   setCopied(false);
                 }}
-                className="mt-4 w-full text-center text-xs text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink"
+                className="mt-4 w-full text-center text-[12px] text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink"
               >
                 Create another tab
               </button>
@@ -253,18 +243,16 @@ export function CreateTab() {
       ) : (
         <motion.div
           key="form"
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
+          exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.18 }}
         >
-          <Card className="p-5 sm:p-6">
+          <Card className="p-5">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-                  New tab
-                </p>
-                <h2 className="mt-1.5 font-display text-[28px] leading-none tracking-tight">
+                <Eyebrow>New tab</Eyebrow>
+                <h2 className="mt-1.5 text-[22px] font-semibold leading-none tracking-[-0.03em]">
                   Split a bill
                 </h2>
               </div>
@@ -279,29 +267,13 @@ export function CreateTab() {
               }}
             >
               <div>
-                <Label htmlFor="tab-total">Total to split</Label>
-                <div className="mt-2 flex gap-2">
-                  <div className="relative flex-1">
-                    <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted">
-                      {currencySymbol(currency)}
-                    </span>
-                    <Input
-                      id="tab-total"
-                      inputMode="decimal"
-                      autoComplete="off"
-                      placeholder="56.40"
-                      value={total}
-                      onChange={(event) => setTotal(event.target.value)}
-                      className="pl-8 font-mono text-lg tnum"
-                    />
-                  </div>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="tab-total">Total to split</Label>
                   <Select
                     aria-label="Currency"
                     value={currency}
-                    onChange={(event) =>
-                      setCurrency(event.target.value as Fiat)
-                    }
-                    className="w-[96px] font-mono"
+                    onChange={(event) => setCurrency(event.target.value as Fiat)}
+                    className="w-[92px]"
                   >
                     {FIATS.map((fiat) => (
                       <option key={fiat} value={fiat}>
@@ -309,6 +281,20 @@ export function CreateTab() {
                       </option>
                     ))}
                   </Select>
+                </div>
+                <div className="mt-1.5 flex items-baseline gap-1 border-b border-line pb-2 focus-within:border-ink">
+                  <span className="text-[22px] font-medium text-muted">
+                    {currencySymbol(currency)}
+                  </span>
+                  <input
+                    id="tab-total"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder="0.00"
+                    value={total}
+                    onChange={(event) => setTotal(event.target.value)}
+                    className="h-12 w-full min-w-0 bg-transparent px-0 text-[38px] font-semibold tracking-[-0.03em] tabular text-ink outline-none placeholder:text-line-strong"
+                  />
                 </div>
               </div>
 
@@ -322,11 +308,14 @@ export function CreateTab() {
 
                 <div className="mt-2 space-y-2">
                   {people.map((person, index) => (
-                    <div key={person.id} className="flex items-center gap-2">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-paper font-mono text-[10px] text-muted">
+                    <div
+                      key={person.id}
+                      className="flex h-11 items-center gap-2 rounded-control border border-line bg-paper pl-3 pr-1.5 transition-colors focus-within:border-ink"
+                    >
+                      <span className="w-5 shrink-0 font-mono text-[10px] tabular text-muted">
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <Input
+                      <input
                         value={person.name}
                         onChange={(event) =>
                           updateName(person.id, event.target.value)
@@ -334,9 +323,9 @@ export function CreateTab() {
                         placeholder={`Friend ${index + 1}`}
                         maxLength={24}
                         aria-label={`Person ${index + 1} name`}
-                        className="h-10 flex-1"
+                        className="h-full min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-muted/45"
                       />
-                      <span className="w-[74px] shrink-0 text-right font-mono text-[12px] tnum text-muted">
+                      <span className="w-[72px] shrink-0 text-right font-mono text-[12px] tabular text-muted">
                         {shares[index] !== undefined
                           ? formatFiat(shares[index], currency)
                           : "—"}
@@ -346,7 +335,7 @@ export function CreateTab() {
                         aria-label={`Remove person ${index + 1}`}
                         onClick={() => removePerson(person.id)}
                         disabled={people.length === 1}
-                        className="rounded-full p-1.5 text-muted transition-colors hover:bg-paper hover:text-ink disabled:opacity-30"
+                        className="rounded-full p-1.5 text-muted transition-colors hover:bg-surface hover:text-ink disabled:opacity-30"
                       >
                         <X size={14} />
                       </button>
@@ -354,31 +343,29 @@ export function CreateTab() {
                   ))}
                 </div>
 
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="-ml-2 mt-2"
+                <button
+                  type="button"
                   onClick={addPerson}
                   disabled={people.length >= 12}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-control px-2 py-1.5 text-[13px] font-medium text-accent transition-colors hover:bg-accent-bg disabled:opacity-40"
                 >
                   <Plus size={14} /> Add person
-                </Button>
+                </button>
               </div>
 
               {publicKey ? (
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-paper px-3 py-2">
-                  <span className="text-[11px] text-muted">Receiving wallet</span>
+                <div className="flex items-center justify-between gap-3 rounded-control bg-surface px-3 py-2">
+                  <span className="text-[12px] text-muted">Receiving wallet</span>
                   <WalletButton size="sm" />
                 </div>
               ) : (
-                <p className="text-[11px] leading-relaxed text-muted">
+                <p className="text-[12px] leading-relaxed text-muted">
                   Connect a wallet to receive USDC. No account or sign-in.
                 </p>
               )}
 
               <Button
                 type="submit"
-                variant="accent"
                 size="lg"
                 className="w-full"
                 disabled={busy || (publicKey ? !valid : false)}
@@ -399,13 +386,14 @@ export function CreateTab() {
               </Button>
 
               {publicKey && (
-                <p className="text-center text-[10px] text-muted">
-                  Receiving at {shortAddress(publicKey.toBase58())} · settles on Solana
+                <p className="text-center text-[11px] text-muted">
+                  Receiving at {shortAddress(publicKey.toBase58())} · settles on
+                  Solana
                 </p>
               )}
 
               {note && (
-                <p className="rounded-xl bg-amber-soft px-3 py-2 text-[11px] leading-relaxed text-amber">
+                <p className="rounded-control bg-warning-bg px-3 py-2 text-[11px] leading-relaxed text-warning">
                   {note}
                 </p>
               )}
@@ -415,4 +403,8 @@ export function CreateTab() {
       )}
     </AnimatePresence>
   );
+}
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return <p className="text-[13px] font-medium text-accent">{children}</p>;
 }

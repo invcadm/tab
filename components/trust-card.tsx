@@ -1,12 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  CircleHelp,
-  ShieldAlert,
-  ShieldCheck,
-  ShieldX,
-} from "lucide-react";
+import { CircleHelp, ShieldAlert, ShieldCheck, ShieldX } from "lucide-react";
 import type { TrustLevel, TrustReport } from "@/lib/trust";
 import { cn } from "@/lib/cn";
 import { Badge, Button, Spinner } from "./ui";
@@ -16,20 +11,20 @@ const styles: Record<
   { box: string; icon: string; badge: "good" | "warn" | "bad"; label: string }
 > = {
   good: {
-    box: "border-green/20 bg-green-soft/50",
-    icon: "text-green",
+    box: "border-positive/25 bg-positive-bg/60",
+    icon: "text-positive",
     badge: "good",
     label: "Low risk",
   },
   warn: {
-    box: "border-amber/25 bg-amber-soft/60",
-    icon: "text-amber",
+    box: "border-warning/25 bg-warning-bg/60",
+    icon: "text-warning",
     badge: "warn",
     label: "Caution",
   },
   bad: {
-    box: "border-red/25 bg-red-soft/60",
-    icon: "text-red",
+    box: "border-danger/25 bg-danger-bg/60",
+    icon: "text-danger",
     badge: "bad",
     label: "High risk",
   },
@@ -89,7 +84,7 @@ export function TrustCard({
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 rounded-2xl border border-line bg-cream px-4 py-3 text-xs text-muted">
+      <div className="flex items-center gap-2 rounded-card border border-line bg-paper px-4 py-3 text-[12px] text-muted">
         <Spinner size={14} /> Checking this token…
       </div>
     );
@@ -97,19 +92,14 @@ export function TrustCard({
 
   if (failed || !report) {
     return (
-      <div className="rounded-2xl border border-amber/25 bg-amber-soft/60 p-4">
-        <div className="flex items-center gap-2 text-[13px] font-medium text-amber">
+      <div className="rounded-card border border-warning/25 bg-warning-bg/60 p-4">
+        <div className="flex items-center gap-2 text-[13px] font-medium text-warning">
           <CircleHelp size={15} /> Couldn&apos;t check this token
         </div>
-        <p className="mt-1 text-[12px] leading-snug text-amber/90">
+        <p className="mt-1 text-[12px] leading-snug text-warning/90">
           No safety data is available. Only pay what you can afford to lose.
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          className="mt-3 w-full"
-          onClick={onUseUsdc}
-        >
+        <Button variant="outline" size="sm" className="mt-3 w-full" onClick={onUseUsdc}>
           Use USDC instead
         </Button>
       </div>
@@ -138,7 +128,7 @@ export function TrustCard({
   }
 
   return (
-    <div className={cn("rounded-2xl border p-4", style.box)}>
+    <div className={cn("rounded-card border p-4", style.box)}>
       <div className="flex items-start gap-2.5">
         <Icon size={16} className={cn("mt-0.5 shrink-0", style.icon)} />
         <div className="min-w-0 flex-1">
@@ -155,18 +145,15 @@ export function TrustCard({
 
       <ul className="mt-3 space-y-1.5">
         {report.reasons.slice(0, 4).map((reason) => (
-          <li
-            key={reason.text}
-            className="flex gap-2 text-[12px] leading-snug text-ink/80"
-          >
+          <li key={reason.text} className="flex gap-2 text-[12px] leading-snug text-ink/80">
             <span
               className={cn(
                 "mt-[6px] h-1 w-1 shrink-0 rounded-full",
                 reason.level === "bad"
-                  ? "bg-red"
+                  ? "bg-danger"
                   : reason.level === "warn"
-                    ? "bg-amber"
-                    : "bg-green",
+                    ? "bg-warning"
+                    : "bg-positive",
               )}
             />
             {reason.text}
@@ -184,7 +171,7 @@ export function TrustCard({
         <Button
           variant="outline"
           size="sm"
-          className="mt-3 w-full bg-cream/70"
+          className="mt-3 w-full bg-paper/70"
           onClick={onUseUsdc}
         >
           Use USDC instead
