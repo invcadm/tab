@@ -5,9 +5,9 @@
 
 | Item | State |
 |---|---|
-| Repository | Local git history (3 commits) — push to a public GitHub repo |
+| Repository | Local git history — push to a public GitHub repo |
 | Live app | Not deployed yet — Vercel, add the env vars from `.env.example` |
-| Demo video | `demo\tab-demo.mp4` — 75s, 1080p, narrated + captions. Upload and paste the public URL |
+| Demo video | `demo\tab-demo.mp4` — 77.7s, 1080p, narrated + captions. Upload and paste the public URL |
 | Poster | `docs/screenshots/demo-poster.png` |
 | README | Done: quickstart, env table, CoinGecko + Solana sections, screenshots, attribution |
 | Tests | `npm run check` — money math, link validation, relay guards |
@@ -118,7 +118,7 @@ A live payment is reproducible with two funded wallets in about 90 seconds; the 
 | CoinGecko depth | Prices, fiat conversion, token safety, liquidity, compared against Jupiter execution |
 | Solana depth | Real wallet, SPL transfer, Jupiter swap, reference-based status, no custody |
 | Honesty / craft | No fake green checks, labeled assumptions, verified paid status, README limitations |
-| Demo | 75s film + reproducible 90s live script |
+| Demo | 77.7s film + reproducible 90s live script |
 
 ---
 

@@ -1,6 +1,6 @@
 # Tab — Demo Video Script
 
-**Deliverable:** `demo\tab-demo.mp4` — 75.9s, 1920×1080, 30fps, H.264 + AAC, narrated, burned-in captions.
+**Deliverable:** `demo\tab-demo.mp4` — 77.7s, 1920×1080, 30fps, H.264 + AAC, narrated, burned-in captions.
 **Poster:** `docs/screenshots/demo-poster.png`
 **Upload:** YouTube (unlisted) or Loom; paste the public URL into `README.md` and `docs/SUBMISSION.md`.
 
@@ -13,15 +13,15 @@ The film is a product walkthrough of the real UI. It shows a real Jupiter quote,
 | Time | Visual | Narration | Caption |
 |---|---|---|---|
 | 0:00–0:07 | Title card: "Splitting dinner. Five wallets." with two receipt cards | "Splitting a bill should take one tap. Today it takes five wallets, three tokens, and a group chat." | — |
-| 0:07–0:18 | Problem card: group chat, "One bill. Five wallets." | "Someone paid the check. Everyone else holds something different. Sol. Usdc. A token they bought last month and cannot sell." | — |
-| 0:18–0:27 | Landing hero, slow zoom | "Tab turns that into one link. The organizer sees dollars. The payer sees the coin already in their wallet." | One link. Everyone pays in what they hold. |
-| 0:27–0:34 | Create form filled: $56.40, Maria, Diego, Ama | "Enter the total, pick a currency, add first names. No account, no sign up, no database." | Enter the bill. Add first names. No accounts. |
-| 0:34–0:40 | Share state: QR + link + copy | "The whole split lives in the link. Send it, or let someone scan the Q R code." | The split lives in the URL. Send the link. |
+| 0:07–0:19 | Problem card: group chat, "One bill. Five wallets." | "Someone paid the check. Everyone else holds something different. Sol. U S D C. A token they bought last month and cannot sell." | — |
+| 0:19–0:27 | Landing hero, slow zoom | "Tab turns that into one link. The organizer sees dollars. The payer sees the coin already in their wallet." | One link. Everyone pays in what they hold. |
+| 0:27–0:35 | Create form filled: $56.40, Maria, Diego, Ama | "Enter the total, pick a currency, add first names. No account, no sign up, no database." | Enter the bill. Add first names. No accounts. |
+| 0:35–0:40 | Share state: QR + link + copy | "The whole split lives in the link. Send it, or let someone scan the Q R code." | The split lives in the URL. Send the link. |
 | 0:40–0:48 | Payer phone frame: $18.80, SOL selected, quote | "Maria owes eighteen dollars and eighty cents. She pays with Sol, and the quote holds the price for thirty seconds." | Maria owes $18.80. She pays in SOL. |
-| 0:48–0:56 | Quote phone frame on dark: 0.3157 SOL → 18.80 USDC | "She signs once. The organizer receives Usdc, wallet to wallet. Tab never holds the money." | One signature. 18.80 USDC to the organizer. |
-| 0:56–1:03 | Safety section: warning card example | "Before an unfamiliar token is signed, a plain English check reports liquidity, concentration, and who can still mint it." | A plain-English safety check before signing. |
-| 1:03–1:11 | Organizer phone frame: total, people, pending | "The organizer gets one live view of the tab. Per person status, checked against real on chain transfers." | Per-person status, checked on-chain. |
-| 1:11–1:16 | End card: "Split anything. Settle in USDC." | "Tab. Split anything. Settle in Usdc." | — |
+| 0:48–0:57 | Quote phone frame on dark: 0.3157 SOL → 18.80 USDC | "She signs once. The organizer receives U S D C, wallet to wallet. Tab never holds the money." | One signature. 18.80 USDC to the organizer. |
+| 0:57–1:04 | Safety section: warning card example | "Before an unfamiliar token is signed, a plain English check reports liquidity, concentration, and who can still mint it." | A plain-English safety check before signing. |
+| 1:04–1:12 | Organizer phone frame: total, people, pending | "The organizer gets one live view of the tab. Per person status, checked against real on chain transfers." | Per-person status, checked on-chain. |
+| 1:12–1:18 | End card: "Split anything. Settle in USDC." | "Tab. Split anything. Settle in U S D C." | — |
 
 ---
 
@@ -73,7 +73,7 @@ If you change a still, keep the narration honest: pending states stay pending, a
 
 ## Upload checklist
 
-- [ ] Upload `tab-demo.mp4` (75.9s) to YouTube unlisted or Loom.
+- [ ] Upload `tab-demo.mp4` (77.7s) to YouTube unlisted or Loom.
 - [ ] Check the public link in a private window.
 - [ ] Paste the link into `README.md` and `docs/SUBMISSION.md`.
 - [ ] Add the poster as the video thumbnail.
