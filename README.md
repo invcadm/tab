@@ -27,6 +27,16 @@ Built for the **Long Tail hackathon** (Consumer Apps track, CoinGecko API × Sup
 
 > Captured against the production build with a mainnet RPC and no wallet extension. The screenshots intentionally show the app's empty/connect states rather than mocked balances.
 
+## Demo
+
+![Tab demo poster](docs/screenshots/demo-poster.png)
+
+**75.9s · 1080p · narrated + captions.** The film is a walkthrough of the real UI: a live Jupiter quote, live CoinGecko prices, and real mainnet balances. It stops at the Pay button, so no funds move; the organizer view is a freshly created tab and every share is honestly Pending. Upload the file to YouTube/Loom and paste the public URL here.
+
+- Video: `tab-demo.mp4` (kept with the submission assets, not in git)
+- Script + reproducible funded-wallet run: [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md)
+- Full submission pack: [docs/SUBMISSION.md](docs/SUBMISSION.md)
+
 ---
 
 ## Quickstart
@@ -191,6 +201,8 @@ Deploy to Vercel. Set the server variables in the project environment (never in 
 
 ## Useful files
 
+- `docs/SUBMISSION.md` — submission pack, form answers, checklist.
+- `docs/DEMO-SCRIPT.md` — 75s film timeline and the 90s live demo script.
 - `tab-PLAN.md` (in the parent workspace) is the original build plan.
 - `.env.example` documents every variable.
 - `app/api/*` contains all server logic; `lib/*` is framework-free and testable.
