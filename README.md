@@ -10,9 +10,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/invcadm/tab">Source</a> ·
+  <a href="">Watch the 77s demo</a> ·
   <a href="docs/SUBMISSION.md">Submission pack</a> ·
-  <a href="docs/DEMO-SCRIPT.md">Demo script</a>
+  <a href="docs/DEMO-SCRIPT.md">Demo script</a> ·
+  <a href="https://github.com/invcadm/tab">Source</a>
 </p>
 
 <p align="center">

@@ -2,7 +2,7 @@
 
 **Deliverable:** `demo\tab-demo.mp4` — 77.7s, 1920×1080, 30fps, H.264 + AAC, narrated, burned-in captions.
 **Poster:** `docs/screenshots/demo-poster.png`
-**Upload:** YouTube (unlisted) or Loom; paste the public URL into `README.md` and `docs/SUBMISSION.md`.
+**Watch:**  (release asset). A YouTube/Loom mirror is optional.
 
 The film is a product walkthrough of the real UI. It shows a real Jupiter quote, real CoinGecko prices, and real mainnet balances. The recorded flow stops at the Pay button; no funds move. The organizer view is a freshly created tab, so every share is honestly Pending. Do not present the film as a completed settlement.
 
@@ -73,7 +73,7 @@ If you change a still, keep the narration honest: pending states stay pending, a
 
 ## Upload checklist
 
-- [ ] Upload `tab-demo.mp4` (77.7s) to YouTube unlisted or Loom.
+- [x] Publish `tab-demo.mp4` (77.7s) as the v1.0-demo release asset.
 - [ ] Check the public link in a private window.
 - [ ] Paste the link into `README.md` and `docs/SUBMISSION.md`.
 - [ ] Add the poster as the video thumbnail.

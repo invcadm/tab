@@ -165,7 +165,7 @@ Real wallet connection (Phantom/Solflare) and real settlement. Direct path: SPL 
 - [ ] Push to a public GitHub repo (MIT, no keys in history; run `git log -p | grep -i key`).
 - [ ] `.env.example` committed; real keys only in Vercel.
 - [ ] Deploy to Vercel; set `NEXT_PUBLIC_APP_URL`.
-- [ ] Upload the demo video (YouTube unlisted or Loom), paste the link in README + this pack.
+- [x] Publish the demo video (release asset); optional YouTube/Loom mirror.
 - [ ] Confirm the public URL works on a phone (Phantom in-app browser + Safari).
 - [ ] Claim the CoinGecko API key before 12 Dec.
 - [ ] One project, track = Consumer Apps.
