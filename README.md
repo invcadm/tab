@@ -10,6 +10,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/invcadm/tab">Source</a> ·
+  <a href="docs/SUBMISSION.md">Submission pack</a> ·
+  <a href="docs/DEMO-SCRIPT.md">Demo script</a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Next.js-15-0B0D12?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 15" />
   <img src="https://img.shields.io/badge/Solana-mainnet-1B4DFF?style=flat-square&logo=solana&logoColor=white" alt="Solana" />
   <img src="https://img.shields.io/badge/Data-CoinGecko-8BC53F?style=flat-square" alt="Data by CoinGecko" />
@@ -70,7 +76,7 @@ Amounts are bigint end to end: cents, lamports, micro-USDC. No floats in settlem
 ## Run it
 
 ```bash
-git clone https://github.com/invincibleadm-stack/tab.git
+git clone https://github.com/invcadm/tab.git
 cd tab
 npm install
 cp .env.example .env.local   # CoinGecko Pro key, Helius RPC, Jupiter key
