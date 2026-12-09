@@ -5,9 +5,9 @@
 
 | Item | State |
 |---|---|
-| Repository | Local git history — push to a public GitHub repo |
+| Repository | DONE — https://github.com/invcadm/tab (public, MIT) |
 | Live app | Not deployed yet — Vercel, add the env vars from `.env.example` |
-| Demo video | `demo\tab-demo.mp4` — 77.7s, 1080p, narrated + captions. Upload and paste the public URL |
+| Demo video | `tab-demo.mp4` — 77.7s, 1080p, narrated + captions. Not stored in the repo; upload to YouTube/Loom and paste the URL |
 | Poster | `docs/screenshots/demo-poster.png` |
 | README | Done: quickstart, env table, CoinGecko + Solana sections, screenshots, attribution |
 | Tests | `npm run check` — money math, link validation, relay guards |
@@ -165,7 +165,7 @@ Real wallet connection (Phantom/Solflare) and real settlement. Direct path: SPL 
 - [ ] Push to a public GitHub repo (MIT, no keys in history; run `git log -p | grep -i key`).
 - [ ] `.env.example` committed; real keys only in Vercel.
 - [ ] Deploy to Vercel; set `NEXT_PUBLIC_APP_URL`.
-- [x] Publish the demo video (release asset); optional YouTube/Loom mirror.
+- [ ] Upload the demo video to YouTube (unlisted) or Loom. The MP4 is not stored in the repo.
 - [ ] Confirm the public URL works on a phone (Phantom in-app browser + Safari).
 - [ ] Claim the CoinGecko API key before 12 Dec.
 - [ ] One project, track = Consumer Apps.

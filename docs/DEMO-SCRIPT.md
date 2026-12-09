@@ -1,8 +1,8 @@
 # Tab — Demo Video Script
 
-**Deliverable:** `demo\tab-demo.mp4` — 77.7s, 1920×1080, 30fps, H.264 + AAC, narrated, burned-in captions.
+**Deliverable:** `tab-demo.mp4` — 77.7s, 1920×1080, 30fps, H.264 + AAC, narrated, burned-in captions. A submission asset; not committed.
 **Poster:** `docs/screenshots/demo-poster.png`
-**Watch:**  (release asset). A YouTube/Loom mirror is optional.
+**Upload:** YouTube (unlisted) or Loom. The video is not stored in this repository.
 
 The film is a product walkthrough of the real UI. It shows a real Jupiter quote, real CoinGecko prices, and real mainnet balances. The recorded flow stops at the Pay button; no funds move. The organizer view is a freshly created tab, so every share is honestly Pending. Do not present the film as a completed settlement.
 
@@ -73,7 +73,7 @@ If you change a still, keep the narration honest: pending states stay pending, a
 
 ## Upload checklist
 
-- [x] Publish `tab-demo.mp4` (77.7s) as the v1.0-demo release asset.
+- [ ] Upload `tab-demo.mp4` (77.7s) to YouTube unlisted or Loom.
 - [ ] Check the public link in a private window.
 - [ ] Paste the link into `README.md` and `docs/SUBMISSION.md`.
 - [ ] Add the poster as the video thumbnail.

@@ -7,10 +7,10 @@ Track: **Consumer Apps**. One project, one submission. Copy the blocks below.
 | Link to your Submission | `https://github.com/invcadm/tab` |
 | Tweet link | optional — leave blank unless you post |
 | Public GitHub repository | `https://github.com/invcadm/tab` |
-| Demo video | `` |
+| Demo video | Upload the 77.7s cut to YouTube/Loom — no video is stored in the repo |
 | Team X handles | `@____` — add yours |
 
-> The video field asks for YouTube, Loom or X. The release link is public and returns the 77.7s MP4, but if the form rejects it, upload `tab-demo.mp4` to YouTube (unlisted) or Loom and paste that URL. The file is also at `demo\tab-demo.mp4`.
+> The video field asks for YouTube, Loom or X. The 77.7s cut is a separate submission asset (`tab-demo.mp4`); upload it and paste the URL. It is intentionally not stored in this repository.
 
 ---
 

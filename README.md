@@ -10,9 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="">Watch the 77s demo</a> �
-  <a href="docs/SUBMISSION.md">Submission pack</a> �
-  <a href="docs/DEMO-SCRIPT.md">Demo script</a> �
+  <a href="docs/SUBMISSION.md">Submission pack</a> ·
+  <a href="docs/DEMO-SCRIPT.md">Demo script</a> ·
   <a href="https://github.com/invcadm/tab">Source</a>
 </p>
 
@@ -90,7 +89,7 @@ Deploy on Vercel with the same variables. `COINGECKO_API_KEY` and `HELIUS_RPC_UR
 ## Docs
 
 - [Submission pack](docs/SUBMISSION.md) — form answers, CoinGecko/Solana write-ups, checklist.
-- [Demo script](docs/DEMO-SCRIPT.md) — the 77s film timeline and a reproducible 90s live run.
+- [Demo script](docs/DEMO-SCRIPT.md) — the 77.7s cut and a reproducible 90s live run. The video itself is not stored in this repository.
 - [License](LICENSE) — MIT.
 
 ## Attribution
